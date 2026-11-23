@@ -2,6 +2,10 @@ import * as THREE from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { ref } from 'vue'
+import { createCubeLogic } from './cubeLogic.js'
+import { createCubeEvents } from './cubeEvents.js'
+import { createVectorUtils } from './vectorUtils.js'
+import { createCubeAnimation } from './cubeAnimation.js'
 
 /* components:
   - rubiksCube:                               ## the whole main cube ##
@@ -51,7 +55,7 @@ export async function useCubeScene(container, options = {}) {
   }
   const width = containerRect.width
   const height = containerRect.height
-  let isAnimateRef = ref(false)
+  let isAnimate = false
   let animationId = null
   // Scene
   const scene = new THREE.Scene()
@@ -128,6 +132,38 @@ export async function useCubeScene(container, options = {}) {
     console.error('error loading model:', error)
   }
 
+  const state = {
+    intersectedDetector: null,
+    isAnimate: false
+  }
+
+  const context = {
+    containerRect,
+    width,
+    height,
+    scene,
+    camera,
+    renderer,
+    OrbitControl,
+    orbitStartPos,
+    ambientLight,
+    cube,
+    rubiksCube,
+    selectorGrp,
+    detectorGrp,
+    state
+  }
+
+  const cubeLogic = createCubeLogic(context)
+  Object.assign(context, cubeLogic)
+  const vectorUtils = createVectorUtils(context)
+  Object.assign(context, vectorUtils)
+  const cubeEvents = createCubeEvents(context)
+  Object.assign(context, cubeEvents)
+  const cubeAnimation = createCubeAnimation(context)
+  Object.assign(context, cubeAnimation)
+
+
   // Animation loop
   function animate() {
     if (!animationId) return
@@ -153,15 +189,15 @@ export async function useCubeScene(container, options = {}) {
 
   // ANIMATION ############
 
-  function startAnimation() {
-    isAnimateRef.value = true
-    OrbitControl.enableRotate = false
-  }
+  // function startAnimation() {
+  //   isAnimate = true
+  //   OrbitControl.enableRotate = false
+  // }
 
-  function stopAnimation() {
-    isAnimateRef.value = false
-    OrbitControl.enableRotate = true
-  }
+  // function stopAnimation() {
+  //   isAnimate = false
+  //   OrbitControl.enableRotate = true
+  // }
   /**
    * Reset the camera to its initial position smoothly
    * 
@@ -288,13 +324,15 @@ export async function useCubeScene(container, options = {}) {
     camera,
     renderer,
     OrbitControl,
-    isAnimate: isAnimateRef,
+    isAnimate,
     rubiksCube,
     detectorGrp,
     selectorGrp,
     containerRect,
-    startAnimation,
-    stopAnimation,
+    ...cubeLogic,
+    ...cubeEvents,
+    ...vectorUtils,
+    ...cubeAnimation,
     animateRotation,
     cleanup,
     resetCamera,

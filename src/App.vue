@@ -1,12 +1,12 @@
 <script setup>
-import CubeCanvas from './components/CubeCanvas.vue'
 import InteractionBar from './components/InteractionBar.vue'
+import MainScene from './components/MainScene.vue'
 </script>
 
 <template>
   <div id="app">
     <InteractionBar id="interaction-bar" />
-    <CubeCanvas id="cube-canvas" />
+    <MainScene id="cube-canvas" />
   </div>
 </template>
 

@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 
-export function useCubeLogic() {
+export function createCubeLogic(context) {
   const history = []
 
   // ROTATION
@@ -12,8 +12,8 @@ export function useCubeLogic() {
    *
    * Warns if the specified selector is not found.
    */
-  function getCubesTouchingSelector(threeScene, selectorName) {
-    const selector = threeScene.selectorGrp.children.filter(
+  function getCubesTouchingSelector(selectorName) {
+    const selector = context.selectorGrp.children.filter(
       (child) => child.name === selectorName
     )[0]
     let selectedCubes = []
@@ -23,7 +23,7 @@ export function useCubeLogic() {
     } else {
       const selectorBox = new THREE.Box3().setFromObject(selector)
 
-      threeScene.rubiksCube.children.forEach((child) => {
+      context.rubiksCube.children.forEach((child) => {
         if (!child.name.startsWith('Cube')) return
 
         const cubeBox = new THREE.Box3().setFromObject(child)
@@ -35,29 +35,29 @@ export function useCubeLogic() {
     return selectedCubes
   }
 
-  function prepareDrag(threeScene, selectorName) {    
-    let activeSelector = threeScene.selectorGrp.children.find(
+  function prepareDrag(selectorName) {    
+    let activeSelector = context.selectorGrp.children.find(
       (child) => child.name === selectorName
     )
-    threeScene.OrbitControl.enableRotate = false
+    context.OrbitControl.enableRotate = false
     return activeSelector
   }
 
-  function prepareRotation(threeScene, selectorName, reverse) {
-    let activeSelector = prepareDrag(threeScene, selectorName)
+  function prepareRotation(selectorName, reverse) {
+    let activeSelector = prepareDrag(selectorName)
     history.push([selectorName.slice(-1), reverse])
     let direction = Math.PI / 2
     if (reverse) {
       direction = -Math.PI / 2
     }
-    const selectedCubes = getCubesTouchingSelector(threeScene, selectorName)
+    const selectedCubes = getCubesTouchingSelector(selectorName)
 
     const rotationGroup = new THREE.Group()
     selectedCubes.forEach((cube) => {
-      threeScene.rubiksCube.remove(cube)
+      context.rubiksCube.remove(cube)
       rotationGroup.add(cube)
     })
-    threeScene.scene.add(rotationGroup)
+    context.scene.add(rotationGroup)
 
     let axis = activeSelector.userData.axis
 
@@ -72,7 +72,7 @@ export function useCubeLogic() {
     return { rotationGroup, selectedCubes, targetQuaternion }
   }
 
-  function handleMixCube(threeScene) {
+  function handleMixCube() {
     const sequence = generateRandomMoves()
     let index = 0
 
@@ -81,12 +81,12 @@ export function useCubeLogic() {
       if (index < sequence.length) {
         let selectorName = sequence[index]
         const { rotationGroup, selectedCubes, targetQuaternion } =
-          prepareRotation(threeScene, selectorName, false)
-        threeScene
+          prepareRotation(selectorName, false)
+        context
           .animateRotation(rotationGroup, selectedCubes, targetQuaternion, 0.25)
           .then(() => {
-            threeScene.stopAnimation()
-            threeScene.OrbitControl.enableRotate = true
+            context.stopAnimation()
+            context.OrbitControl.enableRotate = true
             index++
             setTimeout(performMove, speed + 50)
           })
@@ -115,8 +115,8 @@ export function useCubeLogic() {
     return sequence
   }
 
-  function handleResetCube(threeScene) {
-    let cube = threeScene.rubiksCube.parent
+  function handleResetCube() {
+    let cube = context.rubiksCube.parent
 
     cube.traverse((child) => {
       const init = child.userData.initialState
@@ -129,8 +129,8 @@ export function useCubeLogic() {
     })
   }
 
-  function handleResetCamera(threeScene) {
-    threeScene.resetCamera()
+  function handleResetCamera() {
+    context.resetCamera()
   }
 
   return {

@@ -3,17 +3,17 @@ import { Vector2, Vector3 } from 'three'
 /**
  * Utility functions for manipulating vectors in 3D space.
  */
-export function vectorUtils() {
+export function createVectorUtils(context) {
   /**
    * Converts a mouse event to normalized device coordinates (NDC).
    * @param {Event} event - The mouse event.
    * @param {DOMRect} containerRect - The bounding rectangle of the container.
    * @returns {Vector2} The normalized device coordinates.
    */
-  function getMouseNDC(event, containerRect) {
+  function getMouseNDC(event) {
     return new Vector2(
-      ((event.clientX - containerRect.left) / containerRect.width) * 2 - 1,
-      -((event.clientY - containerRect.top) / containerRect.height) * 2 + 1
+      ((event.clientX - context.containerRect.left) / context.containerRect.width) * 2 - 1,
+      -((event.clientY - context.containerRect.top) / context.containerRect.height) * 2 + 1
     )
   }
 
