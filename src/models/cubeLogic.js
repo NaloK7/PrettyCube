@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 
-export function createCubeLogic(context) {
+export function createCubeLogic(context, state) {
   const history = []
 
   // ROTATION
@@ -35,7 +35,7 @@ export function createCubeLogic(context) {
     return selectedCubes
   }
 
-  function prepareDrag(selectorName) {    
+  function prepareDrag(selectorName) {
     let activeSelector = context.selectorGrp.children.find(
       (child) => child.name === selectorName
     )
@@ -72,6 +72,17 @@ export function createCubeLogic(context) {
     return { rotationGroup, selectedCubes, targetQuaternion }
   }
 
+  function reparentSelectedCubes(group, selected) {
+    //todo move to useCubeLogic
+    selected.forEach((cube) => {
+      cube.position.copy(cube.getWorldPosition(new THREE.Vector3()))
+      cube.quaternion.copy(cube.getWorldQuaternion(new THREE.Quaternion()))
+
+      context.rubiksCube.add(cube)
+    })
+    context.scene.remove(group)
+  }
+
   function handleMixCube() {
     const sequence = generateRandomMoves()
     let index = 0
@@ -94,7 +105,7 @@ export function createCubeLogic(context) {
     }
     performMove()
   }
-  
+
   function generateRandomMoves() {
     const possibleMove = ['L', 'M', 'R', 'U', 'E', 'D', 'F', 'S', 'B']
     const sequence = []
@@ -136,6 +147,7 @@ export function createCubeLogic(context) {
   return {
     prepareRotation,
     prepareDrag,
+    reparentSelectedCubes,
     handleMixCube,
     generateRandomMoves,
     handleResetCube,

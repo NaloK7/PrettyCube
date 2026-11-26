@@ -1,55 +1,27 @@
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue'
-// import { useStore } from '@/composables/useStore.js'
-import { useCubeScene } from '@/models/createCubeScene.js'
-// import { useMouseEvents } from '@/models/cubeEvents.js'
+import { useMainScene } from '@/composables/useMainScene'
 
-const containerRef = ref(null)
-// const { threeScene } = useStore()
-let mainScene = null
-// let mouseEvents = null
+const container = ref(null)
+const {initScene, onMouseDown, onMouseMove, onMouseUp, cleanScene} = useMainScene()
 
-function onMouseDown(event) {
-  if (mainScene) {
-    mainScene.handleMouseDown(event)
-  }
-}
 
-function onMouseMove(event) {
-  if (mainScene) {
-    mainScene.handleMouseMove(event)
-  }
-}
-
-function onMouseUp() {
-  if (mainScene) {
-    mainScene.handleMouseUp()
-  }
-}
 
 onMounted(async () => {
-  if (containerRef.value) {
-    // await useCubeScene(containerRef.value, {modelPath: 'memoYellowOnly'})
-    mainScene = await useCubeScene(containerRef.value, {
-      modelPath: 'base',
-    })
-    
-    // mouseEvents = useMouseEvents(containerRef.value)
+  if (container.value) {
+    initScene(container.value)
   }
 })
 
 onUnmounted(() => {
-  if (mainScene) {
-    mainScene.cleanup()
-    mainScene = null
-    // mouseEvents = null
-  }
+  cleanScene()
+  
 })
 </script>
 
 <template>
   <div
-    ref="containerRef"
+    ref="container"
     class="cube-container"
     @mousedown.left="onMouseDown"
     @mousemove="onMouseMove"

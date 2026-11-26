@@ -3,7 +3,7 @@ import { Vector2, Vector3 } from 'three'
 /**
  * Utility functions for manipulating vectors in 3D space.
  */
-export function createVectorUtils(context) {
+export function createVectorUtils(context, state) {
   /**
    * Converts a mouse event to normalized device coordinates (NDC).
    * @param {Event} event - The mouse event.

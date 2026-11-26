@@ -1,20 +1,15 @@
 <script setup>
-import { useStore } from '@/composables/useStore.js'
-import { createCubeLogic } from '@/models/cubeLogic'
-
-const { handleMixCube, handleResetCube, handleResetCamera } = createCubeLogic()
-const { threeScene } = useStore()
 
 function resetCube() {
-  handleResetCube(threeScene.value)
+  handleResetCube()
 }
 
 function mixCube() {
-  handleMixCube(threeScene.value)
+  handleMixCube()
 }
 
 function resetCamera() {
-  handleResetCamera(threeScene.value)
+  handleResetCamera()
 }
 </script>
 

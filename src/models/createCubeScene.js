@@ -1,53 +1,17 @@
 import * as THREE from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
-import { ref } from 'vue'
 import { createCubeLogic } from './cubeLogic.js'
 import { createCubeEvents } from './cubeEvents.js'
 import { createVectorUtils } from './vectorUtils.js'
 import { createCubeAnimation } from './cubeAnimation.js'
 
-/* components:
-  - rubiksCube:                               ## the whole main cube ##
-    - useData:
-      - name: "RubiksCube"
-      - type: "rubiksCube"
-    - children:                               ## 27 little cube ##
-      -- useData:
-        -- type: "cube"
-        -- name: "Cube_LDB" → Cube_(move possible)
-      -- children:                            ## 0-3 face(s) ##
-        --- type: "face"  
-        --- name: "Cube_LDB_green" → Cube_(move possible)_(color)
-        --- color: "green"
-
-  - detectorGrp:
-    - userData:
-      - face: (down, up, left, ...)
-      - type: "detector"
-      - horMouv: (selector_B, ...)
-      - verMouv: (selector_B, ...)
-    - 54 elements
-    - fixed, unmovable
-    - used to know which cube is in that location
-    
-  - selectorGrp:
-    - useData:
-      - axis: (x, y, z)
-      - mouvement: (L, R, B, ...)
-      - type: "selector"
-    - 9 elements 
-    - fixed, unmovable
-    - intersect all cube involved in a movement
-    - one for each movements
-    - name: selector_B → intersect all the cube involved in B (back) mouvement
-*/
 const MODEL_PATHS = {
   base: '/rubiksCubeFaced0.1.glb',
   memoYellowOnly: '/rubiksCubeYellowOnly.glb',
 }
 
-export async function useCubeScene(container, options = {}) {
+export async function createCubeScene(container, options = {}) {
   const { modelPath = 'base' } = options
   const containerRect = container.getBoundingClientRect()
   if (containerRect.width === 0 || containerRect.height === 0) {
@@ -55,7 +19,6 @@ export async function useCubeScene(container, options = {}) {
   }
   const width = containerRect.width
   const height = containerRect.height
-  let isAnimate = false
   let animationId = null
   // Scene
   const scene = new THREE.Scene()
@@ -81,7 +44,7 @@ export async function useCubeScene(container, options = {}) {
     RIGHT: THREE.MOUSE.NONE,
   }
   OrbitControl.minDistance = 30 // Minimum zoom in
-  OrbitControl.maxDistance = 40 // Maximum zoom out
+  OrbitControl.maxDistance = 30 // Maximum zoom out
   OrbitControl.target.set(0, 0, 0) // Set the target for the camera to look at
   OrbitControl.update() // Update the controls
   let orbitStartPos = new THREE.Vector3()
@@ -134,7 +97,7 @@ export async function useCubeScene(container, options = {}) {
 
   const state = {
     intersectedDetector: null,
-    isAnimate: false
+    isAnimate: false,
   }
 
   const context = {
@@ -151,18 +114,16 @@ export async function useCubeScene(container, options = {}) {
     rubiksCube,
     selectorGrp,
     detectorGrp,
-    state
   }
 
-  const cubeLogic = createCubeLogic(context)
+  const cubeLogic = createCubeLogic(context, state)
   Object.assign(context, cubeLogic)
-  const vectorUtils = createVectorUtils(context)
+  const vectorUtils = createVectorUtils(context, state)
   Object.assign(context, vectorUtils)
-  const cubeEvents = createCubeEvents(context)
+  const cubeEvents = createCubeEvents(context, state)
   Object.assign(context, cubeEvents)
-  const cubeAnimation = createCubeAnimation(context)
+  const cubeAnimation = createCubeAnimation(context, state)
   Object.assign(context, cubeAnimation)
-
 
   // Animation loop
   function animate() {
@@ -187,21 +148,6 @@ export async function useCubeScene(container, options = {}) {
   let resizeObserver = new ResizeObserver(updateSize)
   resizeObserver.observe(container)
 
-  // ANIMATION ############
-
-  // function startAnimation() {
-  //   isAnimate = true
-  //   OrbitControl.enableRotate = false
-  // }
-
-  // function stopAnimation() {
-  //   isAnimate = false
-  //   OrbitControl.enableRotate = true
-  // }
-  /**
-   * Reset the camera to its initial position smoothly
-   * 
-   */
   function resetCamera() {
     if (cameraResetting) return
 
@@ -212,7 +158,7 @@ export async function useCubeScene(container, options = {}) {
   }
   /**
    * Single animation for the camera resetting
-   * 
+   *
    */
   function updateCamera() {
     if (!cameraResetting) return
@@ -232,36 +178,6 @@ export async function useCubeScene(container, options = {}) {
       requestAnimationFrame(updateCamera)
     }
   }
-
-  function animateRotation(group, selected, targetQuaternion, speed = 0.015) {
-    return new Promise((resolve) => {
-      function update() {
-        group.quaternion.slerp(targetQuaternion, speed)
-
-        if (group.quaternion.angleTo(targetQuaternion) > 0.004) {
-          requestAnimationFrame(update)
-        } else {
-          group.quaternion.copy(targetQuaternion)
-          reparentSelectedCubes(group, selected)
-          resolve() // Resolve the Promise when the animation is complete
-        }
-      }
-
-      update()
-    })
-  }
-
-  function reparentSelectedCubes(group, selected) {
-    //todo move to useCubeLogic
-    selected.forEach((cube) => {
-      cube.position.copy(cube.getWorldPosition(new THREE.Vector3()))
-      cube.quaternion.copy(cube.getWorldQuaternion(new THREE.Quaternion()))
-
-      rubiksCube.add(cube)
-    })
-    scene.remove(group)
-  }
-  // CLEAN-UP ######
 
   function cleanup() {
     if (resizeObserver) {
@@ -320,20 +236,21 @@ export async function useCubeScene(container, options = {}) {
   }
 
   return {
-    scene,
-    camera,
-    renderer,
-    OrbitControl,
-    isAnimate,
-    rubiksCube,
-    detectorGrp,
-    selectorGrp,
+    // scene,
+    // camera,
+    // renderer,
+    // OrbitControl,
+    // isAnimate,
+    // rubiksCube,
+    // detectorGrp,
+    // selectorGrp,
     containerRect,
     ...cubeLogic,
     ...cubeEvents,
     ...vectorUtils,
     ...cubeAnimation,
-    animateRotation,
+    context,
+    state,
     cleanup,
     resetCamera,
   }
