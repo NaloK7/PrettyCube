@@ -40,14 +40,14 @@ export function createVectorUtils(context, state) {
     return { rightVector, upVector }
   }
 
-  /**
+ /**
    * Normalizes face vectors based on inversion rules.
    * @param {string} faceName - The name of the face.
    * @param {Vector3} rightVector - The right vector.
    * @param {Vector3} upVector - The up vector.
    * @returns {object} An object containing the normalized right and up vectors.
    */
-  function normalizeFaceVectors(faceName, rightVector, upVector) {
+  function adjustFaceVectorsOrientation(faceName, rightVector, upVector) {
     const inversionRules = {
       down: ['right'],
       left: ['up'],
@@ -62,7 +62,7 @@ export function createVectorUtils(context, state) {
     if (rules.includes('up')) {
       upVector.negate()
     }
-    return { rightVector, upVector }
+    return rightVector, upVector
   }
 
   /**
@@ -114,7 +114,7 @@ export function createVectorUtils(context, state) {
   return {
     getLocalVectors,
     determineDragDirection,
-    normalizeFaceVectors,
+    adjustFaceVectorsOrientation,
     getMouseNDC,
   }
 }

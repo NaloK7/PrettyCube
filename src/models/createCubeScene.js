@@ -96,6 +96,7 @@ export async function createCubeScene(container, options = {}) {
   }
 
   const state = {
+    interaction: 'idle',
     intersectedDetector: null,
     isAnimate: false,
   }
@@ -114,6 +115,7 @@ export async function createCubeScene(container, options = {}) {
     rubiksCube,
     selectorGrp,
     detectorGrp,
+    container
   }
 
   const cubeLogic = createCubeLogic(context, state)

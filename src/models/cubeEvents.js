@@ -3,16 +3,10 @@ import * as THREE from 'three'
 export function createCubeEvents(context, state) {
   let startMouse = null
   let endMouse = null
-  // let dragging = false
-  let rightVector, upVector
+
   const MIN_DRAG_DISTANCE = 0.14 // minimal mouse distance to trigger a mouvement
 
   function handleMouseDown(event) {
-    /**
-     * recupere des coordonnées écran les remets dans le context de la scene
-     * envoi un raycast pour determiner si un "detector" est touché
-     * 
-     */
     startMouse = context.getMouseNDC(event, context.containerRect)
     const raycaster = new THREE.Raycaster()
     raycaster.setFromCamera(startMouse, context.camera)
@@ -22,29 +16,26 @@ export function createCubeEvents(context, state) {
     )[0]
     if (intersect) {
       state.intersectedDetector = intersect.object
-      // context.startAnimation()
-
-      let detectorVectors = context.getLocalVectors(
-        state.intersectedDetector,
-        context.camera
-      )
-      detectorVectors = context.normalizeFaceVectors(
-        state.intersectedDetector.userData.face,
-        detectorVectors.rightVector,
-        detectorVectors.upVector
-      )
-      rightVector = detectorVectors.rightVector
-      upVector = detectorVectors.upVector
+      context.setInteractionState('selected')
+      context.OrbitControl.enableRotate = false
     }
   }
-  // fixme todo                                         
-  // clic + intersect = ???
-  // ??? + mouseDistance < MIN_DRAG_DISTANCE = drag en cours
-  // ??? + mouseDistance > MIN_DRAG_DISTANCE = animation en cours
 
   function handleMouseMove(event) {
-    if (!context.isAnimate) return
-    // context.startAnimation(context)
+    if (state.interaction !== 'selected') return
+
+    let { rightVector, upVector } = context.getLocalVectors(
+      state.intersectedDetector,
+      context.camera
+    )
+
+    ;(rightVector,
+      (upVector = context.adjustFaceVectorsOrientation(
+        state.intersectedDetector.userData.face,
+        rightVector,
+        upVector
+      )))
+
     endMouse = context.getMouseNDC(event, context.containerRect)
 
     const start3D = new THREE.Vector3(startMouse.x, startMouse.y, 0).unproject(
@@ -58,9 +49,10 @@ export function createCubeEvents(context, state) {
     const dragVector3D = end3D.sub(start3D).normalize()
 
     const mouseDistance = endMouse.distanceTo(startMouse)
-    if (mouseDistance < MIN_DRAG_DISTANCE) return
 
-    // dragging = false
+    if (mouseDistance < MIN_DRAG_DISTANCE) return
+    context.setInteractionState('animating')
+
     let horizontalMoveSelector = state.intersectedDetector.userData.horMouv // string: selector_B
     let verticalMoveSelector = state.intersectedDetector.userData.verMouv
     let moveSelected = context.determineDragDirection(
@@ -70,26 +62,29 @@ export function createCubeEvents(context, state) {
       rightVector,
       upVector
     )
-    // selector:
+
     const { rotationGroup, selectedCubes, targetQuaternion } =
       context.prepareRotation(moveSelected.name, moveSelected.reverse)
     context
       .animateRotation(rotationGroup, selectedCubes, targetQuaternion)
       .then(() => {
-        context.stopAnimation()
+        resetInteraction()
       })
   }
 
   function handleMouseUp() {
+    if (state.interaction === "selected") {
+      resetInteraction()
+    }
+    context.OrbitControl.enableRotate = true
+  }
+
+  function resetInteraction() {
     startMouse = null
     endMouse = null
     state.intersectedDetector = null
-    // dragging = false
-    if (!context.isAnimate) {
-      context.stopAnimation()
-    }
+    context.setInteractionState('idle')
   }
-
   return {
     handleMouseDown,
     handleMouseMove,

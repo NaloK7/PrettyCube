@@ -1,25 +1,28 @@
 import * as THREE from 'three'
 
 export function createCubeAnimation(context, state) {
-  function startAnimation() {
-    // todo rename
-    state.isAnimate = true
-    context.OrbitControl.enableRotate = false
-    console.log('anime start')
+
+  function setInteractionState(newState) {
+    state.interaction = newState
+    
+  const cursors = {
+    idle: 'grab',
+    selected: 'grabbing',
+    animating: 'not-allowed',
   }
 
-  function stopAnimation() {
-    // todo rename
-    state.isAnimate = false
-    context.OrbitControl.enableRotate = true
+  context.container.style.cursor = cursors[newState]
   }
 
-  function animateRotation(group, selected, targetQuaternion, speed = 0.08) {
+
+
+  function animateRotation(group, selected, targetQuaternion, speed = 0.11) {
     return new Promise((resolve) => {
       function update() {
+        const angle = group.quaternion.angleTo(targetQuaternion)
         group.quaternion.slerp(targetQuaternion, speed)
 
-        if (group.quaternion.angleTo(targetQuaternion) > 0.004) {
+        if (angle > 0.01) {
           requestAnimationFrame(update)
         } else {
           group.quaternion.copy(targetQuaternion)
@@ -32,9 +35,9 @@ export function createCubeAnimation(context, state) {
     })
   }
 
+
   return {
-    startAnimation,
-    stopAnimation,
+    setInteractionState,
     animateRotation
   }
 }

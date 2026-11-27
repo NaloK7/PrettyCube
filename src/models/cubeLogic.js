@@ -96,6 +96,7 @@ export function createCubeLogic(context, state) {
         context
           .animateRotation(rotationGroup, selectedCubes, targetQuaternion, 0.25)
           .then(() => {
+            // fix me
             context.stopAnimation()
             context.OrbitControl.enableRotate = true
             index++
