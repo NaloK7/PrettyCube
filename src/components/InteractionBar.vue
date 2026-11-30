@@ -1,16 +1,8 @@
 <script setup>
+import {inject} from 'vue'
 
-function resetCube() {
-  handleResetCube()
-}
+const {resetCube, mixCube, resetCamera} = inject('mainScene')
 
-function mixCube() {
-  handleMixCube()
-}
-
-function resetCamera() {
-  handleResetCamera()
-}
 </script>
 
 <template>

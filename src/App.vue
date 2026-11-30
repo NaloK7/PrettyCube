@@ -1,6 +1,12 @@
 <script setup>
+import { provide } from 'vue'
+import { useMainScene } from '@/composables/useMainScene'
 import InteractionBar from './components/InteractionBar.vue'
 import MainScene from './components/MainScene.vue'
+
+const mainScene = useMainScene()
+
+provide('mainScene', mainScene)
 </script>
 
 <template>

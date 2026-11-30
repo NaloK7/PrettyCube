@@ -96,6 +96,7 @@ export async function createCubeScene(container, options = {}) {
 
   const state = {
     interaction: 'idle',
+    isMouseDown: false,
     intersectedDetector: null,
     isAnimate: false,
   }
@@ -106,6 +107,7 @@ export async function createCubeScene(container, options = {}) {
     height,
     scene,
     camera,
+    cameraResetting,
     renderer,
     OrbitControl,
     orbitStartPos,

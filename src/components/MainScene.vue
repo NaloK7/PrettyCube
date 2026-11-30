@@ -1,9 +1,9 @@
 <script setup>
-import { ref, onMounted, onUnmounted } from 'vue'
-import { useMainScene } from '@/composables/useMainScene'
+import { ref, inject, onMounted, onUnmounted } from 'vue'
+
 
 const container = ref(null)
-const {initScene, onMouseDown, onMouseMove, onMouseUp, cleanScene} = useMainScene()
+const {initScene, onMouseDown, onMouseMove, onMouseUp, cleanScene} = inject('mainScene')
 
 
 

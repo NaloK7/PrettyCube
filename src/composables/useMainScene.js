@@ -2,8 +2,6 @@ import { createCubeScene } from '@/models/createCubeScene'
 
 export function useMainScene() {
   let mainScene = null
-  let detector
-  let rightVector, upVector
 
   async function initScene(container) {
     mainScene = await createCubeScene(container, {
@@ -15,19 +13,32 @@ export function useMainScene() {
   }
 
   function onMouseDown(event) {
-    detector = mainScene.state.intersectedDetector
     if (!mainScene.state.isAnimate) {
       mainScene?.handleMouseDown(event)
     }
   }
 
   function onMouseMove(event) {
+    console.log(mainScene.context.OrbitControl.enableRotate);
+    
     mainScene?.handleMouseMove(event)
   }
 
   function onMouseUp() {
     mainScene?.handleMouseUp()
   }
+
+  function resetCube() {
+  mainScene?.handleResetCube()
+}
+
+function mixCube() {
+  mainScene?.handleMixCube()
+}
+
+function resetCamera() {
+  mainScene?.handleResetCamera()
+}
 
   function cleanScene() {
     mainScene?.cleanup()
@@ -38,6 +49,9 @@ export function useMainScene() {
     onMouseDown,
     onMouseMove,
     onMouseUp,
+    resetCube,
+    mixCube,
+    resetCamera,
     cleanScene,
   }
 }

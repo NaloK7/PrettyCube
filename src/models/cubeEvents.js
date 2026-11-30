@@ -7,6 +7,8 @@ export function createCubeEvents(context, state) {
   const MIN_DRAG_DISTANCE = 0.14 // minimal mouse distance to trigger a mouvement
 
   function handleMouseDown(event) {
+    state.isMouseDown = true
+    context.updateOrbitControl()
     startMouse = context.getMouseNDC(event, context.containerRect)
     const raycaster = new THREE.Raycaster()
     raycaster.setFromCamera(startMouse, context.camera)
@@ -76,7 +78,8 @@ export function createCubeEvents(context, state) {
     if (state.interaction === "selected") {
       resetInteraction()
     }
-    context.OrbitControl.enableRotate = true
+    state.isMouseDown = false
+    context.updateOrbitControl()
   }
 
   function resetInteraction() {

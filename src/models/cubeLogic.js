@@ -82,19 +82,32 @@ export function createCubeLogic(context, state) {
     })
     context.scene.remove(group)
   }
-
-    function setInteractionState(newState) {
+ /**
+   * Define the current state of the scene
+   *
+   * @param {string} newState - ('idle', 'selected', 'animating')
+   * @returns {void}
+   *
+   */
+  function setInteractionState(newState) {
     state.interaction = newState
-    
-  const cursors = {
-    idle: 'grab',
-    selected: 'grabbing',
-    animating: 'not-allowed',
+
+    const cursors = {
+      idle: 'grab',
+      selected: 'grabbing',
+      animating: 'not-allowed',
+    }
+
+    context.container.style.cursor = cursors[newState]
+    state.isAnimate = newState === 'animating'
+    updateOrbitControl()
   }
 
-  context.container.style.cursor = cursors[newState]
+  function updateOrbitControl() {
+  context.OrbitControl.enableRotate =
+    state.interaction === 'idle' && !state.isMouseDown
   }
-
+  
   function animateRotation(group, selected, targetQuaternion, speed = 0.11) {
     return new Promise((resolve) => {
       function update() {
@@ -116,23 +129,19 @@ export function createCubeLogic(context, state) {
 
   function handleMixCube() {
     const sequence = generateRandomMoves()
-    let index = 0
-
-    const performMove = () => {
-      let speed = 1
-      if (index < sequence.length) {
-        let selectorName = sequence[index]
+    let speed = 1
+    setInteractionState('animating')
+    function performMove() {
+      if (sequence.length > 0) {
         const { rotationGroup, selectedCubes, targetQuaternion } =
-          prepareRotation(selectorName, false)
+          prepareRotation(sequence.pop(), false)
         context
           .animateRotation(rotationGroup, selectedCubes, targetQuaternion, 0.25)
           .then(() => {
-            // fix me
-            context.stopAnimation()
-            context.OrbitControl.enableRotate = true
-            index++
             setTimeout(performMove, speed + 50)
           })
+      } else {
+        setInteractionState('idle')
       }
     }
     performMove()
@@ -172,10 +181,44 @@ export function createCubeLogic(context, state) {
     })
   }
 
+  /**
+   * Reset the camera to its initial position smoothly
+   *
+   */
   function handleResetCamera() {
-    context.resetCamera()
-  }
+    if (context.cameraResetting) return
 
+    context.OrbitControl.enableRotate = false
+    context.cameraResetting = true
+
+    requestAnimationFrame(updateCamera)
+  }
+  /**
+   * Single animation for the camera resetting
+   *
+   */
+  function updateCamera() {
+    if (!context.cameraResetting) return
+    setInteractionState('animating')
+    // orbitStartPos -> starting position of the camera
+    context.OrbitControl.object.position.lerp(context.orbitStartPos, 0.1)
+    context.OrbitControl.update()
+
+    const done =
+      context.OrbitControl.object.position.distanceTo(context.orbitStartPos) <
+      0.3
+
+    if (done) {
+      context.OrbitControl.object.position.copy(context.orbitStartPos)
+      context.OrbitControl.update()
+
+      context.OrbitControl.enableRotate = true
+      context.cameraResetting = false
+      setInteractionState('idle')
+    } else {
+      requestAnimationFrame(updateCamera)
+    }
+  }
   return {
     prepareRotation,
     prepareDrag,
@@ -185,6 +228,7 @@ export function createCubeLogic(context, state) {
     handleResetCube,
     handleResetCamera,
     setInteractionState,
-    animateRotation
+    animateRotation,
+    updateOrbitControl
   }
 }
