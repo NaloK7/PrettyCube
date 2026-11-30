@@ -4,7 +4,6 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { createCubeLogic } from './cubeLogic.js'
 import { createCubeEvents } from './cubeEvents.js'
 import { createVectorUtils } from './vectorUtils.js'
-import { createCubeAnimation } from './cubeAnimation.js'
 
 const MODEL_PATHS = {
   base: '/rubiksCubeFaced0.1.glb',
@@ -124,8 +123,6 @@ export async function createCubeScene(container, options = {}) {
   Object.assign(context, vectorUtils)
   const cubeEvents = createCubeEvents(context, state)
   Object.assign(context, cubeEvents)
-  const cubeAnimation = createCubeAnimation(context, state)
-  Object.assign(context, cubeAnimation)
 
   // Animation loop
   function animate() {
@@ -238,19 +235,10 @@ export async function createCubeScene(container, options = {}) {
   }
 
   return {
-    // scene,
-    // camera,
-    // renderer,
-    // OrbitControl,
-    // isAnimate,
-    // rubiksCube,
-    // detectorGrp,
-    // selectorGrp,
     containerRect,
     ...cubeLogic,
     ...cubeEvents,
     ...vectorUtils,
-    ...cubeAnimation,
     context,
     state,
     cleanup,
